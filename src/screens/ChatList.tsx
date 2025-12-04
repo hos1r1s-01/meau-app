@@ -6,7 +6,6 @@ import Button from "../components/Button";
 import { auth, db } from "../config/firebaseConfig";
 import { AdoptionRequest, AdoptionService } from "../core/services/adoption.service";
 import { ChatService } from "../core/services/chat.service";
-import { NotificationService } from "../core/services/notification.service";
 
 type Message = {
   id: string;
@@ -93,20 +92,6 @@ export default function ChatScreen({ route }: ChatScreenProps) {
         senderId: currentUserId,
         createdAt: serverTimestamp(),
       });
-
-      const recipientId = currentUserId === animalOwnerId ? initiatorId : animalOwnerId;
-
-      await NotificationService.sendPushNotification(
-        recipientId,
-        otherUserName || "Nova mensagem",
-        inputText.length > 50 ? `${inputText.substring(0, 50)}...` : inputText,
-        {
-          type: "new_message",
-          chatId,
-          animalId,
-          senderId: currentUserId,
-        }
-      );
 
       setInputText("");
     } catch (error) {

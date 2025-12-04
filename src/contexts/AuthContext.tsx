@@ -1,7 +1,6 @@
 import { onAuthStateChanged, User } from "firebase/auth";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { auth } from "../config/firebaseConfig";
-import { NotificationService } from "../core/services/notification.service";
 
 type AuthContextType = {
   user: User | null;
@@ -16,17 +15,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
-      
-      if (firebaseUser) {
-        try {
-          await NotificationService.registerForPushNotifications(firebaseUser.uid);
-        } catch (error) {
-          console.error("Erro ao registrar notificações:", error);
-        }
-      }
     });
 
     return unsubscribe;

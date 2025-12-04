@@ -49,7 +49,6 @@ export default function LoginScreen() {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, data.email, data.senha);
       const user = userCredential.user;
-      //await registerForPushNotificationsAsync(user.uid);
       navigation.navigate("Home" as never);
     } catch (error: any) {
       console.error("Falha para autenticar", error.code, error.message);

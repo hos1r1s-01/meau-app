@@ -1,7 +1,6 @@
 import { addDoc, collection, doc, getDoc, getDocs, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
 import { AnimalRepository } from "../repositories/aninal.repository";
-import { NotificationService } from "./notification.service";
 
 export type AdoptionRequest = {
   id?: string;
@@ -46,20 +45,6 @@ export class AdoptionService {
         type: "adoption_request",
       });
 
-      const animalDoc = await getDoc(doc(db, "animals", animalId));
-      const animalName = animalDoc.exists() ? animalDoc.data().nome : "um animal";
-
-      await NotificationService.sendPushNotification(
-        animalOwnerId,
-        "Nova solicitação de adoção!",
-        `Você recebeu uma solicitação de adoção para ${animalName}`,
-        {
-          type: "adoption_request",
-          animalId,
-          chatId,
-          requesterId,
-        }
-      );
     } catch (error) {
       console.error("Erro ao criar solicitação de adoção:", error);
       throw error;
@@ -148,17 +133,6 @@ export class AdoptionService {
         createdAt: serverTimestamp(),
         type: "adoption_accepted",
       });
-
-      await NotificationService.sendPushNotification(
-        requesterId,
-        "Adoção aceita! 🎉",
-        `Sua solicitação de adoção para ${animalName} foi aceita!`,
-        {
-          type: "adoption_accepted",
-          animalId,
-          chatId,
-        }
-      );
     } catch (error) {
       console.error("Erro ao aceitar solicitação de adoção:", error);
       throw error;
@@ -172,19 +146,6 @@ export class AdoptionService {
         status: "rejected",
       });
 
-      const requestDoc = await getDoc(doc(db, this.ADOPTION_REQUESTS_COLLECTION, requestId));
-      const requestData = requestDoc.exists() ? requestDoc.data() as AdoptionRequest : null;
-      const requesterId = requestData?.requesterId;
-      const animalId = requestData?.animalId;
-
-      let animalName = "o animal";
-      if (animalId) {
-        const animalDoc = await getDoc(doc(db, "animals", animalId));
-        if (animalDoc.exists()) {
-          animalName = animalDoc.data().nome;
-        }
-      }
-
       const messagesRef = collection(db, "conversations", chatId, "messages");
       await addDoc(messagesRef, {
         text: "A solicitação de adoção foi recusada.",
@@ -192,19 +153,6 @@ export class AdoptionService {
         createdAt: serverTimestamp(),
         type: "adoption_rejected",
       });
-
-      if (requesterId) {
-        await NotificationService.sendPushNotification(
-          requesterId,
-          "Solicitação de adoção recusada",
-          `Sua solicitação de adoção para ${animalName} foi recusada.`,
-          {
-            type: "adoption_rejected",
-            animalId,
-            chatId,
-          }
-        );
-      }
     } catch (error) {
       console.error("Erro ao recusar solicitação de adoção:", error);
       throw error;
